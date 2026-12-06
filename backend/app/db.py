@@ -112,5 +112,26 @@ def init_schema() -> None:
               detail TEXT NOT NULL,
               at TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS reclaim_gate(
+              id INTEGER PRIMARY KEY CHECK(id=1),
+              landing TEXT NOT NULL,
+              grace_sec INTEGER NOT NULL,
+              updated_at TEXT NOT NULL
+            );
             '''
+        )
+        _migrate(conn)
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """幂等迁移：老库补落点闸与阴魂宽限列。"""
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(occupancy)").fetchall()}
+    if "grace_until" not in cols:
+        conn.execute("ALTER TABLE occupancy ADD COLUMN grace_until TEXT")
+    have_gate = conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='reclaim_gate'"
+    ).fetchone()
+    if not have_gate:
+        conn.execute(
+            "CREATE TABLE reclaim_gate(id INTEGER PRIMARY KEY CHECK(id=1), landing TEXT NOT NULL, grace_sec INTEGER NOT NULL, updated_at TEXT NOT NULL)"
         )

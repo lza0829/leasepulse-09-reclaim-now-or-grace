@@ -46,3 +46,10 @@ def seed_if_empty() -> None:
             "INSERT INTO events(kind, detail, at) VALUES (?,?,?)",
             ("种子", "甲段已授 10.33.0.10 给端甲-1", t0),
         )
+    with db() as conn:
+        exists = conn.execute("SELECT id FROM reclaim_gate WHERE id=1").fetchone()
+        if not exists:
+            conn.execute(
+                "INSERT INTO reclaim_gate(id, landing, grace_sec, updated_at) VALUES (1,?,?,?)",
+                ("立刻可发", 600, now()),
+            )

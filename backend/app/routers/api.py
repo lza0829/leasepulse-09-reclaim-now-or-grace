@@ -35,6 +35,11 @@ class IdBody(BaseModel):
     ID: int
 
 
+class GateBody(BaseModel):
+    落点: str | None = None
+    宽限秒: int | None = None
+
+
 @router.get("/网段池")
 def pools():
     return svc.list_pools()
@@ -89,12 +94,30 @@ def expire_view():
     return svc.list_leases()
 
 
+@router.get("/到期镰/落点闸")
+def reclaim_gate_get():
+    return svc.get_reclaim_gate()
+
+
+@router.post("/到期镰/落点闸")
+def reclaim_gate_set(body: GateBody):
+    try:
+        return svc.set_reclaim_gate(body.落点, body.宽限秒)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 @router.post("/到期镰/回收")
 def reclaim(body: IdBody):
     try:
         return svc.expire_reclaim(body.ID)
     except ValueError as e:
         raise HTTPException(400, str(e))
+
+
+@router.get("/空闲旁读")
+def idle():
+    return svc.list_idle()
 
 
 @router.get("/拒授壁")

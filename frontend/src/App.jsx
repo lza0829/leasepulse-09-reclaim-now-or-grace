@@ -6,6 +6,7 @@ import Solicit from "./pages/Solicit";
 import Leases from "./pages/Leases";
 import Renew from "./pages/Renew";
 import Expire from "./pages/Expire";
+import Idle from "./pages/Idle";
 import Nak from "./pages/Nak";
 import Half from "./pages/Half";
 import Policy from "./pages/Policy";
@@ -20,6 +21,7 @@ const links = [
   ["/leases", "授址簿"],
   ["/renew", "续租鼓"],
   ["/expire", "到期镰"],
+  ["/idle", "空闲旁读"],
   ["/nak", "拒授壁"],
   ["/half", "半协商"],
   ["/policy", "脉钉板"],
@@ -54,6 +56,7 @@ export default function App() {
           <Route path="/leases" element={<Leases />} />
           <Route path="/renew" element={<Renew />} />
           <Route path="/expire" element={<Expire />} />
+          <Route path="/idle" element={<Idle />} />
           <Route path="/nak" element={<Nak />} />
           <Route path="/half" element={<Half />} />
           <Route path="/policy" element={<Policy />} />
